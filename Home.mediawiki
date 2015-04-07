@@ -1,0 +1,58 @@
+<span style="font-size:large;">'''''Welcome to the unWiki!'''''</span>
+
+{| cellspacing=10 cellpadding=0 style="width:100%"
+| width="50%" valign="top" style="color:#000;background-color:#f5fffa;border:1px solid #a3bfb1;padding:10px;margin:6px;" colspan=2 width="33%" | <div style="background-color:#cedff2; font-size:120%; border:1px solid #a3b0bf; color:#000;padding:0.2em 0.4em;">[[File:FAQ.png|link=|caption]]'''Memberships'''</div>
+*[[Membership|How do I become a Member?]]
+*[[Welcome|I'm a Member, now what?]]
+*[[Health & Safety|How do I utilize items in the spaces?]]
+| valign="top" style="color:#000;background-color:#f5fffa;border:1px solid #a3bfb1;padding:10px;margin:6px;" colspan=2 width="33%" | <div style="background-color:#cedff2; font-size:120%; border:1px solid #a3b0bf; color:#000;padding:0.2em 0.4em;">[[File:settings.png|link=|caption]]'''Policies and Administration'''</div>
+{| width="100%" cellspacing="0" cellpadding="0"
+| valign="top" |
+*[[Privacy Policy]]
+*[[Disclaimer]]
+*[[Health & Safety]]
+*[[Fire Operations]]
+*[[Power Failure]]
+*[[Kitchen Etiquette]]
+*[[Items to Purchase]]
+| valign="top" |
+*[[Contacts]]
+*[[Social]]
+*[[Donating Items]]
+*[[Borrowing Items]]
+*[[Breaking Items]]
+*[[Learning]]
+*[[Teaching]]
+*[[Proposal]]
+|}
+
+|-
+| width="50%" valign="top" style="color:#000;background-color:#f5fffa;border:1px solid #a3bfb1;padding:10px;margin:6px;" colspan=2 width="33%" | <div style="background-color:#cedff2; font-size:120%; border:1px solid #a3b0bf; color:#000;padding:0.2em 0.4em;">[[File:star.png|link=|caption]] '''[[Spaces]]'''</div>
+{{#dpl: 
+  |category       = Spaces
+}}
+| valign="top" style="color:#000;background-color:#f5fffa;border:1px solid #a3bfb1;padding:10px;margin:6px;" colspan=2 | <div style="background-color:#cedff2; font-size:120%; border:1px solid #a3b0bf; color:#000;padding:0.2em 0.4em;">[[File:developers.png|link=|caption]] '''Events'''</div>
+{| width="100%"
+| valign="top" |
+| valign="top" |
+*enter information about upcoming UnLab events here
+|}
+
+|-
+| valign="top" style="color:#000;background-color:#f5fffa;border:1px solid #a3bfb1;padding:10px;margin:6px;" colspan=2 | <div style="background-color:#cedff2; font-size:120%; border:1px solid #a3b0bf; color:#000;padding:0.2em 0.4em;">[[File:Lightbulb.png|link=|caption]] '''Kits & Projects'''</div>
+{| width="100%"
+| valign="top" |
+*[[Available kits]]
+| valign="top" |
+*[[Project Ideas]]
+| valign="top" |
+*[[Ongoing Projects]]
+| valign="top" |
+*[[Completed Projects]]
+
+
+
+<center>'''[[Special:RecentChanges|{{NUMBEROFPAGES}} pages and growing.]]'''</center>
+
+{{DISPLAYTITLE:unWiki}}
+[[Category:unLab]]
