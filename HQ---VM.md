@@ -144,7 +144,7 @@ Server = http://repo.archlinux.fr/$arch
 # /etc/ssh/sshd_config
 
 systemctl start sshd.service
-
+</pre>
 
 #### Network
 
@@ -156,12 +156,13 @@ nameserver 10.0.0.1
 `pacman -S iproute2`
 ip link add link eno1 name eno1.100 type vlan id 100
 ip link add link eno1 name eno1.200 type vlan id 200
-
+Note: If 8021q (VLAN) doesn't seem to be working or the module is missing it could be possible that you updated your kernel and have yet to reboot.
 lspci
 lsmod | grep 8021q
 modprobe 8021q
 modinfo 8021q
 systool -v -m 8021q
+ls /usr/lib/modules/3.19.3-3-ARCH/
 
 `iw list | less`
 
@@ -170,12 +171,143 @@ systool -v -m 8021q
 `egrep '(vmx|svm)' /proc/cpuinfo`
 `egrep --color=auto 'vmx|svm|0xc0f' /proc/cpuinfo`
 
+
+(OLD NETCTL stuff no longer used use systemd-networkd instead)
+`nano /etc/netctl/vlan-static`
+
+<pre>
+Description='Virtual LAN 100,200 on interface eno1'
+Interface=eno1.100
+Connection=vlan
+# The variable name is plural, but needs precisely one interface
+BindsToInterfaces=eno1
+VLANID=100
+IP=no
+#Address="10.0.0.30/24"
+#Gateway="10.0.0.1"
+#DNS=("10.0.0.2")
+#Hostname="myhost"
+#DNSDomain="mydomain.com"
+#DNSSearch="mydomain.com"
+
+Interface=eno1.200
+Connection=vlan
+BindsToInterfaces=eno1
+VLANID=200
+IP=no
+</pre>
+
+`netctl enable vlan-static`
+`netctl start vlan-static`
+`netctl disable vlan-static`
+
+<pre>
+Description='HQ basic dhcp ethernet connection'
+Interface=eno1
+Connection=ethernet
+IP=dhcp
+DHCPClient=dhcpcd
+DHCPReleaseOnStop=no
+## for DHCPv6
+#IP6=dhcp
+#DHCP6Client=dhclient
+## for IPv6 autoconfiguration
+#IP6=stateless
+</pre>
+
+`netctl enable ethernet-dhcp`
+`netctl start ethernet-dhcp`
+`netctl disable ethernet-dhcp`
+
+`nano /etc/systemd/network/vlan100.netdev`
+<pre>
+[NetDev]
+Name=eno1.100
+Kind=vlan
+
+[VLAN]
+Id=100
+</pre>
+
+`nano /etc/systemd/network/zeno1.100.network`
+<pre>
+[Match]
+Name=eno1.100
+
+[Network]
+DHCP=v4
+</pre>
+
+`nano /etc/systemd/network/vlan200.netdev`
+<pre>
+[NetDev]
+Name=eno1.200
+Kind=vlan
+
+[VLAN]
+Id=200
+</pre>
+
+`nano /etc/systemd/network/hqdhcp.network`
+<pre>
+[Match]
+Name=eno1
+
+[Network]
+DHCP=v4
+VLAN=eno1.100
+VLAN=eno1.200
+</pre>
+
+`systemctl enable systemd-networkd`
+`systemctl start systemd-networkd`
+`systemctl status systemd-networkd -l`
+`journalctl -xe`
+
+`/etc/polkit-1/rules.d/49-nopasswd_limited.rules`
+systemctl restart polkit.service
+systemctl restart dhcpcd
+dhcpcd eno1.100
+ping 8.8.8.8
+
+`nano /boot/loader/entries/arch.conf`
+<pre>
+title  Arch Linux
+linux  /vmlinuz-linux
+initrd  /initramfs-linux.img
+options root=/dev/sda2 rw intel_iommu=on pci-stub.ids=8086:0082
+</pre>
+
+`nano /etc/modprobe.d/modprobe.conf`
+<pre>
+options kvm_intel nested=1
+</pre>
+`dmesg | grep iwlwifi`
+`echo "blacklist iwlwifi" >> /etc/modprobe.d/blacklist.conf`
+`modprobe -r iwlwifi`
+`modprobe -r -f iwlwifi`
+
+`dmesg | grep intel_iommu=on`
+`mesg | grep -e DMAR -e IOMMU`
+`modprobe pci_stub`
+`lspci -n`
+`echo "8086 0082" > /sys/bus/pci/drivers/pci-stub/new_id`
+`nano /etc/mkinitcpio.conf`
+<pre>
+# vim:set ft=sh
+# MODULES
+# The following modules are loaded before any boot hooks are
+# run.  Advanced users may wish to specify all system modules
+# in this array.  For instance:
+#     MODULES="piix ide_disk reiserfs"
+MODULES="pci-stub"
+
+</pre>
+
+
 ##Virtual Machine
 
-`pacman -S setconf`
-`pacman -S libaio`
-`pacman -S device-mapper`
-`yaourt -S multipath-tools-git`
+
 `zgrep CONFIG_KVM /proc/config.gz`
 
 `zgrep CONFIG_VIRTIO /proc/config.gz`
@@ -190,14 +322,69 @@ systool -v -m 8021q
 `options kvm_intel nested=1`
 `systool -m kvm_intel -v | grep nested`
 
+`osinfo-query os`
 
 `groupadd libvirt`
-`gpasswd -a user libvirt`
+`gpasswd -a someusername libvirt`
 `pacman -S libvirt qemu`
 `systemctl enable libvirtd`
 `systemctl start libvirtd`
 `/etc/libvirt/libvirtd.conf`
-`hugepages something`
+`pacman -S cpio`
+`usermod -aG libvirt someusername`
+`usermod -aG kvm someusername`
+
+=== Enabling huge pages ===
+
+{{Accuracy|With systemd, {{ic|hugetlbfs}} is mounted on {{ic|/dev/hugepages}} by default, but with mode 0755 and root's uid and gid.}}
+{{Merge|QEMU|qemu-kvm no longer exists as all of its features have been merged into {{Pkg|qemu}}. After the above issue is cleared, I suggest merging this section into [[QEMU]].}}
+
+You may also want to enable hugepages to improve the performance of your virtual machine.
+With an up to date Arch Linux and a running KVM you probably already have everything you need. Check if you have the directory {{ic|/dev/hugepages}}. If not, create it. 
+Now we need the right permissions to use this directory.
+
+Add to your {{ic|/etc/fstab}}:
+ hugetlbfs       /dev/hugepages  hugetlbfs       mode=1770,gid=78        0 0
+
+Of course the gid must match that of the {{ic|kvm}} group. The mode of {{ic|1770}} allows anyone in the group to create files but not unlink or rename each other's files. Make sure {{ic|/dev/hugepages}} is mounted properly:
+{{hc|# umount /dev/hugepages
+# mount /dev/hugepages
+$ mount <nowiki>|</nowiki> grep huge|
+2=hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime,mode=1770,gid=78)
+}}
+
+Now you can calculate how many hugepages you need. Check how large your hugepages are:
+ $ grep Hugepagesize /proc/meminfo
+
+Normally that should be 2048 kB ≙ 2 MB. Let's say you want to run your virtual machine with 1024 MB. 1024 / 2 = 512. Add a few extra so we can round this up to 550. Now tell your machine how many hugepages you want:
+ # echo 550 > /proc/sys/vm/nr_hugepages
+
+If you had enough free memory you should see:
+{{hc|$ grep HugePages_Total /proc/meminfo |
+HugesPages_Total:  550
+}}
+
+If the number is smaller, close some applications or start your virtual machine with less memory (number_of_pages x 2):
+ $ qemu-system-x86_64 -enable-kvm -m 1024 -mem-path /dev/hugepages -hda <disk_image> [...]
+
+Note the {{ic|-mem-path}} parameter. This will make use of the hugepages.
+
+Now you can check, while your virtual machine is running, how many pages are used:
+{{hc|$ grep HugePages /proc/meminfo |
+HugePages_Total:     550
+HugePages_Free:       48
+HugePages_Rsvd:        6
+HugePages_Surp:        0
+}}
+
+Now that everything seems to work you can enable hugepages by default if you like. Add to your {{ic|/etc/sysctl.d/40-hugepage.conf}}:
+ vm.nr_hugepages = 550
+
+See also:
+* https://www.kernel.org/doc/Documentation/vm/hugetlbpage.txt
+* http://wiki.debian.org/Hugepages
+* http://www.linux-kvm.com/content/get-performance-boost-backing-your-kvm-guest-hugetlbfs
+
 <pre>
 # Master libvirt daemon configuration file
 #
@@ -279,6 +466,33 @@ auth_tcp = "none"
 
 `nano /etc/conf.d/libvirtd`
 `LIBVIRTD_ARGS="-p /var/run/libvirtd.pid --listen"`
+
+
+`sudo losetup -f /home/vm/vm1/vm01.raw`
+`sudo kpartx -l /dev/loop0`
+`kpartx -d /dev/loop0`
+`kpartx -av /dev/loop0`
+`kpartx -a -v /dev/loop0`
+`kpartx -a -v -s /dev/loop0`
+`kpartx -l /dev/loop0`
+`sudo losetup -f --show /home/vm/vm01/vm01.raw`
+`sudo losetup --list`
+`pacman -S setconf`
+`pacman -S libaio`
+`pacman -S device-mapper`
+`yaourt -S multipath-tools-git`
+`kpartx -l /dev/loop0`
+`pacman -S extlinux`
+`pacman -S syslinux`
+`genfstab -U /home/vm/duke/tmp >> /home/vm/duke/tmp/etc/fstab`
+`extlinux --install /home/vm/duke/tmp/boot`
+
+`dd if=/usr/lib/syslinux/bios/mbr.bin conv=notrunc bs=440 count=1 of=/dev/loop0`
+`nano /home/vm/duke/tmp/boot/extlinux.conf`
+
+`umount /home/vm/duke/tmp/`
+
+
 
 ###VM1
 
