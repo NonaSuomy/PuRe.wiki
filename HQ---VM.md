@@ -20,7 +20,8 @@ OS: Arch Linux Kernel 4+
 Architecture: 64-bit  
 Hypervisor: QEMU-KVM  
 
-```
+`/etc/pacman.conf`
+<pre>
 #
 # /etc/pacman.conf
 #
@@ -53,11 +54,14 @@ Architecture = auto
 
 # Misc options
 #UseSyslog
-Color
+
 TotalDownload
 CheckSpace
 #VerbosePkgLists
+<b>
+Color
 ILoveCandy
+</b>
 
 # By default, pacman accepts packages signed by keys that its local keyring
 # trusts (see pacman-key and its man page), as well as unsigned packages.
@@ -106,11 +110,11 @@ Include = /etc/pacman.d/mirrorlist
 
 [community]
 Include = /etc/pacman.d/mirrorlist
-
+<b>
 [archlinuxfr]
 SigLevel = Never
 Server = http://repo.archlinux.fr/$arch
-
+</b>
 # If you want to run 32 bit applications on your x86_64 system,
 # enable the multilib repositories as required here.
 
@@ -125,12 +129,156 @@ Server = http://repo.archlinux.fr/$arch
 #[custom]
 #SigLevel = Optional TrustAll
 #Server = file:///home/custompkgs
-```
+</pre>
+
+`pacman -Syyu`
+
+`pacman -S sudo`
+`EDITOR=nano visudo`
+`useradd -m -G wheel -s /bin/bash someusername`
+`gpasswd -a someusername kvm
+
+`pacman -S openssh`
+
+<pre>
+# /etc/ssh/sshd_config
+
+systemctl start sshd.service
+
 
 #### Network
 
+<pre>
+# /etc/resolv.conf  
+nameserver 10.0.0.1
+</pre>
+
+`pacman -S iproute2`
+ip link add link eno1 name eno1.100 type vlan id 100
+ip link add link eno1 name eno1.200 type vlan id 200
+
+lspci
+lsmod | grep 8021q
+modprobe 8021q
+modinfo 8021q
+systool -v -m 8021q
+
+`iw list | less`
+
+`nano /etc/systemd/network
+
+`egrep '(vmx|svm)' /proc/cpuinfo`
+`egrep --color=auto 'vmx|svm|0xc0f' /proc/cpuinfo`
 
 ##Virtual Machine
+
+`pacman -S setconf`
+`pacman -S libaio`
+`pacman -S device-mapper`
+`yaourt -S multipath-tools-git`
+`zgrep CONFIG_KVM /proc/config.gz`
+
+`zgrep CONFIG_VIRTIO /proc/config.gz`
+
+`lsmod | grep kvm`
+`lsmod | grep virtio`
+
+`modprobe -r kvm_intel`
+`modprob kvm_intel nested=1`
+
+`/etc/modprobe.d/modprobe.conf`
+`options kvm_intel nested=1`
+`systool -m kvm_intel -v | grep nested`
+
+
+`groupadd libvirt`
+`gpasswd -a user libvirt`
+`pacman -S libvirt qemu`
+`systemctl enable libvirtd`
+`systemctl start libvirtd`
+`/etc/libvirt/libvirtd.conf`
+`hugepages something`
+<pre>
+# Master libvirt daemon configuration file
+#
+# For further information consult http://libvirt.org/format.html
+#
+# NOTE: the tests/daemon-conf regression test script requires
+# that each "PARAMETER = VALUE" line in this file have the parameter
+# name just after a leading "#".
+
+#################################################################
+#
+# Network connectivity controls
+#
+
+# Flag listening for secure TLS connections on the public TCP/IP port.
+# NB, must pass the --listen flag to the libvirtd process for this to
+# have any effect.
+#
+# It is necessary to setup a CA and issue server certificates before
+# using this capability.
+#
+# This is enabled by default, uncomment this to disable it
+listen_tls = 0
+unix_sock_group = "libvirt"
+unix_sock_ro_perms = "0777"
+unix_sock_rw_perms = "0770"
+unix_sock_dir = "/var/run/libvirt"
+auth_unix_ro = "none"
+auth_unix_rw = "none"
+
+# Listen for unencrypted TCP connections on the public TCP/IP port.
+# NB, must pass the --listen flag to the libvirtd process for this to
+# have any effect.
+#
+# Using the TCP socket requires SASL authentication by default. Only
+# SASL mechanisms which support data encryption are allowed. This is
+# DIGEST_MD5 and GSSAPI (Kerberos5)
+#
+# This is disabled by default, uncomment this to enable it.
+listen_tcp = 1
+# Override the port for accepting secure TLS connections
+# This can be a port number, or service name
+#
+#tls_port = "16514"
+
+# Override the port for accepting insecure TCP connections
+# This can be a port number, or service name
+#
+#tcp_port = "16509"
+
+
+# Override the default configuration which binds to all network
+# interfaces. This can be a numeric IPv4/6 address, or hostname
+#
+# If the libvirtd service is started in parallel with network
+# startup (e.g. with systemd), binding to addresses other than
+# the wildcards (0.0.0.0/::) might not be available yet.
+#
+listen_addr = "0.0.0.0"
+...
+# Change the authentication scheme for TCP sockets.
+#
+# If you don't enable SASL, then all TCP traffic is cleartext.
+# Don't do this outside of a dev/test scenario. For real world
+# use, always enable SASL and use the GSSAPI or DIGEST-MD5
+# mechanism in /etc/sasl2/libvirt.conf
+auth_tcp = "none"
+
+# Change the authentication scheme for TLS sockets.
+#
+# TLS sockets already have encryption provided by the TLS
+# layer, and limited authentication is done by certificates
+#
+# It is possible to make use of any SASL authentication
+# mechanism as well, by using 'sasl' for this option
+#auth_tls = "none"
+...
+</pre>
+
+`nano /etc/conf.d/libvirtd`
+`LIBVIRTD_ARGS="-p /var/run/libvirtd.pid --listen"`
 
 ###VM1
 
@@ -156,4 +304,3 @@ OS: CentOS 7
 ###VM3
 Purpose: Database  
 OS:  
-
