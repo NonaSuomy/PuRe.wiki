@@ -265,6 +265,20 @@ VLAN=eno1.200
 `journalctl -xe`
 
 `/etc/polkit-1/rules.d/49-nopasswd_limited.rules`
+<pre>
+/* Allow members of the wheel group to execute the defined actions
+ * without password authentication, similar to "sudo NOPASSWD:"
+ */
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.libvirt.unix.manage"
+            && subject.local
+            && subject.active
+            && subject.isInGroup("libvirt")) {
+        return polkit.Result.YES;
+    }
+});
+</pre>
+
 systemctl restart polkit.service
 systemctl restart dhcpcd
 dhcpcd eno1.100
