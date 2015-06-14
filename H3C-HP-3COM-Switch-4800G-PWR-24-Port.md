@@ -1,5 +1,5 @@
 # Change SSH Version from 1 to 2
-<SW>
+```
 <SW>system-view
 [SW]disp ssh server status
  SSH server: Enable
@@ -18,3 +18,4 @@
  SSH authentication retries : 3 time(s)
  SFTP server: Disable
  SFTP server Idle-Timeout: 10 minute(s)
+```
