@@ -1,4 +1,6 @@
 # Change SSH Version from 1 to 2
+
+**Note:** SSH Server Usernames are case sensitive.
 ```
 <SW>system-view
 [SW]disp ssh server status
