@@ -6,6 +6,12 @@ Connect to Cisco Switch
 
 VIA Console Cable:
 Plug in console cable
+
+Arch Linux:
+cu - Call up another system 
+yaourt uucp
+sudo cu -s 9600 -l /dev/ttyUSB0
+
 Install "Screen" in linux or use Putty in windows:
 sudo apt-get install screen
 
