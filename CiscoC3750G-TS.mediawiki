@@ -10,9 +10,9 @@ Plug in console cable
 Arch Linux:
 cu - Call up another system 
 
-`yaourt uucp`
+  yaourt uucp
 
-`sudo cu -s 9600 -l /dev/ttyUSB0`
+  sudo cu -s 9600 -l /dev/ttyUSB0
 
 Install "Screen" in linux or use Putty in windows:
 sudo apt-get install screen
