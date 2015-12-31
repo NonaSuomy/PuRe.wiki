@@ -61,7 +61,7 @@ We will be using: I317MVLUDNF3_I317MOYADNF3_I317MVLUDNF3_HOME.tar.md5 This will 
 
 1.) Install Samsung Driver, download above.
 
-1a.) Enable USB debugging in your device in developer options, if you don't see developer options, go to 'about phone' and tap the build number 7 times and developer options should be visible now (this part is not strictly necessary, just in case if your device is not recognized by PC or Odin. generally it is recommended to enable usb debugging with file transfers between device and PC)
+1a.) Enable USB debugging in your device in developer options, if you don't see developer options, go to 'about phone' and tap the build number 7 times and developer options should be visible now (this part is not strictly necessary, just in case if your device is not recognized by PC or Odin. generally it is recommended to enable USB debugging with file transfers between device and PC)
 
 2.) Shutdown Phone, Then hold Volume Down + Home + Power button on Phone all at the same time, until you see the black background with white Samsung Galaxy Note II words on it, then let go. 
 
@@ -79,6 +79,82 @@ That you hopefully have extracted/unzipped earlier (In Odin under message box, i
 
 7. Now your ready to hit START button, after finished (In Odin under message box, it should say removed!) your device will reboot and will be rooted / installed custom recovery / installed official Samsung firmware  in the left upper corner you should see a green box saying PASS, you can disconnect from PC now
 
+***Heimdall ArchLinux Android Flash***
+
+1.) Download and install heimdall.
+
+sudo pacman -S heimdall
+
+2.) Shutdown Phone, Then hold Volume Down + Home + Power button on Phone all at the same time, until you see the black background with white Samsung Galaxy Note II words on it, then let go. 
+
+3.) You should see a question about pressing the VOLUME UP or DOWN. Press Volume UP and your device will boot into download mode. If you see the Green Android you know you did it right. Try again if it booted your OS.
+
+The phone is now in recovery mode that you can use heimdall to flash the phones partition.
+Note: Use sudo with heimdall or it won't be able to communicate with the phone.
+
+sudo heimdall-frontend
+
+I317MVLUDNF4
+
+Download your device’s Partition ID Table (PIT). 
+On the "Utilities" tab
+Under the "Download PIT" section 
+Select "Save As…"
+Name the PIT file something like "sghi317m.pit", and click "Save".
+Then "Download" under the Download PIT section.
+
+
+
+A message will let you know that the PIT file has been downloaded successfully. Once you see your PIT file and Heimdall states “Re-attaching kernel driver”, you have successfully downloaded your device’s PIT file.
+
+Note: If you get failures in the Output section etc, after that restart recovery mode and try again.
+
+Download partition images and device bin files specific for what you want to flash. In this example, we want to flash the full factory image.
+
+I317MVLUDNF4_OYADNF4_RWC_Canada_Rogers_4.4.2.zip
+
+Flash your target partitions:
+
+1.) In Heimdall, select the "Flash" tab.
+
+2.) Browse to your newly created PIT file sghi317m.pit. 
+Note: Ensure that "Repartition" is unchecked and "No Reboot" is checked. 
+
+3.) Click "Add" in the Partition (Files) box on the right. Select the device’s target partition you are attempting to flash in the "Partition Name" combo box to the left. 
+4.) Browse to the target files you want to flash to the device 
+
+BOOTLOADER => sboot.bin
+BOOT       => boot.img
+HIDDEN     => hidden.img
+SYSTEM     => system.img
+CACHE      => cache.img
+RECOVERY   => recovery.img
+RADIO      => modem.bin
+TZSW       => tz.img
+
+Add each one to the Partitions (Files) list and double check each file is in the correct location.
+
+5.)Now press "Start", you will see percentages scroll by as the files upload.
+
+If your flash is successful you should see a full blue bar appear on your device screen under the green android.
+
+Heimdall will let you know the process has succeeded in the Status box by re-attaching the kernel driver. 
+
+6.)Reboot phone (Hold POWER button).
+
+Flash CF-Auto-Root
+
+Download https://download.chainfire.eu/279/CF-Root/CF-Auto-Root/CF-Auto-Root-t0ltecan-t0ltevl-sghi317m.zip
+
+Extract unzip CF-Auto-Root-t0ltecan-t0ltevl-sghi317m.zip
+
+1.) Put phone back into recovery mode as above.
+
+2.) Flash these files from the same process above.
+
+CACHE      => cache.img
+RECOVERY   => recovery.img
+
 This is how you boot into recovery to check it after you have flashed/installed it: press and hold VOLUME UP + HOME + POWER buttons at the same time till you see the black screen with white 'Samsung Galaxy Note II' text, then you let go the buttons and it will boot into recovery mode, you should see the TeamWin background for TWRP and then the Option screen afterwards.
 
 To make sure you are rooted, download root checker app from Play store.
@@ -94,6 +170,8 @@ After you have rooted the device, there will be an app called 'SuperSU' among yo
 5.) Be careful!
 
 The methods involved in flashing custom recoveries, ROMs and rooting your phone are highly custom and may result in bricking your device, and has nothing to do with Google or the device manufacturer that is SAMSUNG in our case. Also rooting your device will void its warranty and you will be no longer eligible for any kind of free device services by the manufacturers/warranty providers. In case of any mishap we may not be held responsible. If your device has the Knox counter on the bootloader, it will be tripped and you won’t be able to reset it ever. Follow these instructions to the letter to avoid any mishap or bricking. Make sure that whatever you do, you are doing it at your own responsibility.
+
+### Flash CM12.1
 
 ### Flash DN4 Rom
 6.) Installation
@@ -118,3 +196,31 @@ You can also try out CyanogenMod as well:
 wilson3q does a decent job here with CM12.1 for t0lte devices: http://forum.xda-developers.com/galaxy-note-2/development-n7105/rom-unofficial-build-t3067695
 
 Basically follow the same steps above, but ideally you should do a Factory Reset and FULL WIPE, if you switch between different Android ROMs. (Samsung) TouchWiz => CM12.1 (Based on Lollipop 5.1) etc.
+
+
+***Unlock Modem for any carrier***
+
+To unlock your carrier on the Note 2 you require an android build equal to or lower than 4.1.1:
+
+http://www.tsar3000.com/Joomla/index.php?option=com_content&view=article&id=791:samsung-i317m-galaxy-note-ii-lte-canada-firmware&catid=55:samsung&Itemid=82
+
+Mirror 1: https://www.androidfilehost.com/?w=files&flid=38905
+Mirror 2: https://1fichier.com/dir/rePVZSgy
+
+I317MVLALJ2_OYAALJ2_RWC_Canada_Rogers_Android_4.1.1
+
+1.) Open Phone Dialer
+2.) dial *#197328640#
+Note: I kept getting an error here "connection problem or invalid mmi code" and had to use the Phone Info *Samsung* App: https://play.google.com/store/apps/details?id=org.vndnguyen.phoneinfo
+2a.) If you use the app click the menu top right and click secret codes then scroll through the list until you find the code above (197328640) click it then you should now be in the menu below and can continue following along.
+3.) Click on [1]UMTS
+4.) Click on [1]DEBUG SCREEN
+5.) Click on [8]PHONE CONTROL
+6.) Click on [6]NETWORK LOCK
+7.) Click on [3]PERSO SHA256 OFF (Wait 30 seconds)
+Note: After you wait the 30 seconds if you back up one screen and reenter you should see it says: PERSO SHA256 => OFF now.
+8.) Click on [4]NW LOCK NV DATA INITIALLIZ
+Note: If you do not see "[4]NW LOCK NV DATA INITIALLIZ" it's because you require a different modem version the one recommended above or lower.
+9.) Wait 1 minute and reboot the phone.
+10.) Test out another SIM Card (Wait a few mins for it to pick up the SIM provider data configuration)  if it seems to be working, you can now flash your updated modem via the heimdall process above with RADIO option.
+Note: Flashing a new modem will NOT lock the phone again, it should stay unlocked no matter the modem update you flash.
