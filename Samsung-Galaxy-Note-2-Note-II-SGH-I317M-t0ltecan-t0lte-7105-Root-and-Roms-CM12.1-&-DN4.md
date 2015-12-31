@@ -179,6 +179,10 @@ The methods involved in flashing custom recoveries, ROMs and rooting your phone 
 
 ### Flash CM12.1
 
+
+http://forum.xda-developers.com/galaxy-note-2/development-n7105/rom-unofficial-build-t3067695
+
+
 ### Flash DN4 Rom
 6.) Installation
 
