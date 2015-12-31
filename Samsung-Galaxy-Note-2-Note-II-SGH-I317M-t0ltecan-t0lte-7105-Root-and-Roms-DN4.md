@@ -48,7 +48,8 @@ http://glassechidna.com.au/heimdall/
 
 Custom Recovery TWRP:
 http://twrp.me/devices/samsunggalaxynote2canada.html
-twrp-2.8.6.0-t0ltecan.img.tar
+https://play.google.com/store/apps/details?id=com.jmz.soft.twrpmanager
+twrp-2.8.7.0-t0ltecan.img.tar
 
 CF-Auto-Root:
 http://download.chainfire.eu/279/CF-Root/CF-Auto-Root/CF-Auto-Root-t0ltecan-t0ltevl-sghi317m.zip
@@ -165,6 +166,11 @@ Root with SuperSU (Read Below, flash with TWRP not Odin)
 http://download.chainfire.eu/696/SuperSU/UPDATE-SuperSU-v2.46.zip
 
 After you have rooted the device, there will be an app called 'SuperSU' among your apps, but its a older version of the app and it's 'SU binary' needs to be updated. Go to the Play store and under my apps search for 'SuperSU', it should state that it needs to be updated, do that and restart your phone. you can also flash this UPDATE-SuperSU-v2.46.zip (link above) in your TWRP Custom Recovery mode if you prefer so, both do the same. Configure the settings of SuperSU after the reboot as you like. For those who got the KNOX bootloader, while updating SU binary, SuperSU should ask you to deactivate KNOX, just accept and proceed.
+
+Custom Recovery TWRP:
+http://twrp.me/devices/samsunggalaxynote2canada.html
+https://play.google.com/store/apps/details?id=com.jmz.soft.twrpmanager
+twrp-2.8.7.0-t0ltecan.img.tar
 
 ### Disclaimer
 5.) Be careful!
